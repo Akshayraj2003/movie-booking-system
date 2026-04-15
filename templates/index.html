@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Movie Ticket Booking</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  min-height: 100vh;
+  background: url('/static/images/movie-bg.svg') center/cover fixed no-repeat;
+  color: #111;
+}
+
+.page-container {
+  max-width: 1100px;
+  margin: 40px auto 60px;
+  padding: 32px;
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+}
+
+h1 {
+  margin-top: 0;
+}
+
+.banner img {
+  width: 500px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  margin: 15px 0;
+}
+
+input {
+  padding: 10px;
+  margin: 10px 8px;
+  border-radius: 5px;
+  border: 1px solid gray;
+  width: 170px;
+}
+
+button {
+  padding: 10px 20px;
+  background: #1877f2;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #0f5cc0;
+}
+
+table {
+  margin: 40px auto;
+  border-collapse: collapse;
+  width: 100%;
+  background: white;
+}
+
+th, td {
+  padding: 10px;
+  border: 1px solid #ccc;
+}
+
+th {
+  background: #1877f2;
+  color: white;
+}
+
+</style>
+</head>
+
+<body>
+<div class="page-container">
+
+<h1>Movie Ticket Booking</h1>
+
+<!-- Movie Banner Image -->
+<!-- <div class="banner">
+<img src="/static/images/movie.jpg" alt="Movie Theater">
+</div> -->
+
+<button onclick="loadBookings()">Show All</button>
+
+<br><br>
+
+<input type="text" id="movie_name" placeholder="Movie Name">
+<input type="text" id="user_name" placeholder="User Name">
+<input type="number" id="seats" placeholder="Seats">
+<input type="text" id="show_time" placeholder="Show Time">
+<input type="date" id="booking_date">
+<input type="text" id="status" placeholder="Status">
+
+<button onclick="addBooking()">Book Ticket</button>
+
+<table id="bookingTable">
+
+<thead>
+<tr>
+<th>ID</th>
+<th>Movie</th>
+<th>User</th>
+<th>Seats</th>
+<th>Show Time</th>
+<th>Date</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+<script>
+
+const API="http://127.0.0.1:8000/bookings"
+
+function loadBookings(){
+
+fetch(API)
+.then(res=>res.json())
+.then(data=>{
+
+let table=document.querySelector("#bookingTable tbody")
+table.innerHTML=""
+
+data.forEach(b=>{
+
+table.innerHTML+=`
+<tr>
+<td>${b.id}</td>
+<td>${b.movie_name}</td>
+<td>${b.user_name}</td>
+<td>${b.seats}</td>
+<td>${b.show_time}</td>
+<td>${b.booking_date}</td>
+<td>${b.status}</td>
+<td>
+<button onclick="cancelBooking(${b.id})" ${b.status === 'Cancelled' ? 'disabled' : ''}>Cancel</button>
+<button onclick="deleteBooking(${b.id})">Delete</button>
+</td>
+</tr>
+`
+
+})
+
+})
+
+}
+
+function addBooking(){
+
+let data={
+movie_name:document.getElementById("movie_name").value,
+user_name:document.getElementById("user_name").value,
+seats:parseInt(document.getElementById("seats").value),
+show_time:document.getElementById("show_time").value,
+booking_date:document.getElementById("booking_date").value,
+status:document.getElementById("status").value
+}
+
+fetch(API,{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify(data)
+})
+.then(res=>res.json())
+.then(()=>{
+alert("Booking Created")
+loadBookings()
+})
+
+}
+
+function cancelBooking(id){
+
+if(confirm("Are you sure you want to cancel this booking?")){
+
+fetch(`${API}/cancel/${id}`,{
+method:"PUT"
+})
+.then(res=>res.json())
+.then(()=>{
+alert("Booking cancelled")
+loadBookings()
+})
+
+}
+
+}
+
+function deleteBooking(id){
+
+if(confirm("Are you sure you want to delete this booking?")){
+
+fetch(`${API}/${id}`,{
+method:"DELETE"
+})
+.then(()=>{
+alert("Booking deleted")
+loadBookings()
+})
+
+}
+}
+</script>
+
+</div>
+
+</body>
+</html>
+}
+
+</script>
+
+</body>
+</html>
